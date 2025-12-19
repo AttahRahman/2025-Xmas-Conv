@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" href="./_favicon.png" type="image/png">
+    <title>2025 Xmas Convention</title>
+    <style>
+        body {
+            font-family: DmSans, Arial, sans-serif;
+            margin: 0;
+            padding: 0;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            align-items: center; /* Center align body content */
+            min-height: 100vh;
+            background-color: #f4f4f4;
+            text-align: center;
+            overflow-x: hidden;
+        }
+
+        @font-face {
+            font-family: 'DmSans'; 
+            src: url('./DMSans-Medium.ttf') format('truetype'); 
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        .container {
+            padding: 20px;
+            background-color: #ffffff;
+            border-radius: 10px;
+            box-shadow: 0px 4px 15px rgba(0, 0, 0, 0.1);
+            max-width: 100%;
+            width: 90%;
+            margin: 20px auto;
+            display: flex;
+            flex-direction: column;
+            align-items: center; /* Center align all children */
+        }
+
+        h1 {
+            font-size: 2rem;
+            color:  #2c6401;
+            margin-bottom: 1.2rem;
+        }
+
+        .button {
+            padding: 12px 25px;
+            font-size: 0.8rem;
+            color: #fff;
+            background-color:  #2c6401;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            text-decoration: none;
+            margin-bottom: 20px; /* Space between button and image */
+            transition: background-color 0.3s ease;
+        }
+
+        .button:hover {
+            background-color: #344b23;
+        }
+
+        .preview {
+            width: 100%;
+            max-width: 100%; /* Allow image to be as wide as possible */
+            height: auto;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background-color: #eaeaea;
+            border: 1px solid #ccc;
+            overflow: hidden;
+            border-radius: 10px;
+            padding: 0; /* Remove padding around the image */
+        }
+
+        .preview img {
+            max-width: 90%; /* Increase image size (90% of container width) */
+            max-height: 500px; /* Limit image height to ensure it fits without excessive vertical space */
+            height: auto;
+            display: block;
+        }
+
+        footer {
+            width: 100%;
+            background-color: #2c6401;
+            color: #fff;
+            padding: 10px 0;
+            text-align: center;
+            margin-top: auto; /* Ensure footer stays at the bottom */
+        }
+
+        footer img {
+            max-height: 70px;
+            margin-bottom: 5px;
+        }
+
+        footer p {
+            margin: 5px 0;
+            font-size: 1rem;
+        }
+
+        .preloader {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: #2c6401;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            opacity: 1;
+            transition: opacity 0.5s ease;
+        }
+
+        .preloader img {
+            max-width: 450px;
+            opacity: 0;
+            animation: fadeIn 2s ease forwards;
+        }
+
+        @keyframes fadeIn {
+            0% {
+                opacity: 0;
+                transform: scale(0.9);
+            }
+            100% {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+
+        .preloader.hidden {
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        /* Snow effect canvas */
+        #snowCanvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            pointer-events: none;
+            z-index: 999; /* Above page content, below preloader */
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Preloader -->
+    <div class="preloader" id="preloader">
+        <img src="./logo white.png" alt="Loading...">
+    </div>
+
+    <!-- Snow canvas (full-page overlay) -->
+    <canvas id="snowCanvas"></canvas>
+
+    <div class="container">
+        <h1>2025 Christmas Convention</h1>
+        <a href="./2025 Dallas X'Mas Program Outline .pdf" class="button" target="_blank">View Brochure</a>
+        <div class="preview">
+            <a href="./2025 Dallas X'Mas Program Outline .pdf" target="_blank">
+                <img src="./Cover Page.jpg" alt="PDF Preview">
+            </a>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer>
+        <img src="./logo white.png" alt="Footer Logo">
+        <p>&copy; 2025 Pentecost USA-Inc. Dallas District Christmas Convention. All Rights Reserved.</p>
+        <p>Developed by <a href="https://famarfo.com/" target="_blank">FAMARFO Design Group</a></p>
+    </footer>
+
+    <script>
+        // Preloader script
+        window.addEventListener('load', function() {
+            const preloader = document.getElementById('preloader');
+            setTimeout(function() {
+                preloader.classList.add('hidden');
+            }, 2500);
+        });
+    </script>
+
+    <script>
+        // Snow falling effect (realistic gentle snow like in the screenshot)
+        const canvas = document.getElementById('snowCanvas');
+        const ctx = canvas.getContext('2d');
+
+        let width = canvas.width = window.innerWidth;
+        let height = canvas.height = window.innerHeight;
+
+        window.addEventListener('resize', () => {
+            width = canvas.width = window.innerWidth;
+            height = canvas.height = window.innerHeight;
+        });
+
+        const snowflakes = [];
+        const count = 150; // Adjust for more/less density (150 gives a nice light snow)
+
+        class Snowflake {
+            constructor() {
+                this.reset();
+            }
+
+            reset() {
+                this.x = Math.random() * width;
+                this.y = Math.random() * -height; // Start above the viewport
+                this.radius = Math.random() * 4 + 1; // 1–5px
+                // Larger flakes fall slower (simulates depth – big = distant/slow, small = close/fast)
+                this.speedY = (5 - this.radius) * 0.5 + 0.5;
+                this.speedX = Math.random() * 0.8 - 0.4; // Slight horizontal drift
+                this.opacity = 0.4 + Math.random() * 0.3;
+                this.swingAmplitude = Math.random() * 2 + 0.5;
+                this.swingSpeed = 0.01 + Math.random() * 0.02;
+                this.angle = Math.random() * Math.PI * 2;
+            }
+
+            update() {
+                this.angle += this.swingSpeed;
+                this.x += this.speedX + Math.sin(this.angle) * this.swingAmplitude;
+                this.y += this.speedY;
+
+                // Reset when off-screen
+                if (this.y > height + 10) {
+                    this.reset();
+                    this.y = -10;
+                }
+            }
+
+            draw() {
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, this.radius, 0, Math.PI * 2);
+                ctx.fillStyle = `rgba(255, 255, 255, ${this.opacity})`;
+                ctx.fill();
+            }
+        }
+
+        // Create snowflakes
+        for (let i = 0; i < count; i++) {
+            snowflakes.push(new Snowflake());
+        }
+
+        // Soft glow for more realistic snow look
+        ctx.shadowBlur = 4;
+        ctx.shadowColor = 'rgba(255, 255, 255, 0.8)';
+
+        // Animation loop
+        function animate() {
+            ctx.clearRect(0, 0, width, height);
+            snowflakes.forEach(flake => {
+                flake.update();
+                flake.draw();
+            });
+            requestAnimationFrame(animate);
+        }
+
+        animate();
+    </script>
+</body>
+</html>
